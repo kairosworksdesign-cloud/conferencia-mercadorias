@@ -1,0 +1,69 @@
+name: Build APK
+
+# Compila o app e gera um .apk baixável, direto na nuvem — sem precisar
+# instalar Android Studio no seu computador.
+#
+# Como usar:
+# 1. Crie um repositório no GitHub e suba esta pasta inteira nele.
+# 2. Vá na aba "Actions" do repositório — o build começa sozinho.
+#    (Ou rode manualmente: Actions → Build APK → Run workflow)
+# 3. Quando terminar (uns 5-8 minutos), abra o resultado do workflow e
+#    baixe o arquivo em "Artifacts" → conferencia-mercadorias-debug-apk.
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar Java (necessário para o Gradle/Android)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar o SDK do Android
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar dependências do projeto
+        run: npm install
+
+      - name: Compilar o app web (Vite)
+        run: npm run build
+
+      - name: Adicionar a plataforma Android (se ainda não existir)
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Sincronizar com o Capacitor
+        run: npx cap sync android
+
+      - name: Adicionar permissão de câmera ao Android (o plugin do scanner exige isso manualmente)
+        run: |
+          sed -i '/android.permission.INTERNET/a\    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.FLASHLIGHT" />' android/app/src/main/AndroidManifest.xml
+          sed -i '0,/android:theme="@style\/AppTheme">/s//android:theme="@style\/AppTheme">\n\n        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui"\/>/' android/app/src/main/AndroidManifest.xml
+
+      - name: Compilar o APK (debug, pronto para instalar e testar)
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+
+      - name: Disponibilizar o APK para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: conferencia-mercadorias-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
