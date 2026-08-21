@@ -1,5 +1,4 @@
 import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
-import { createWorker } from "tesseract.js";
 
 // Abre a câmera pra fotografar a área da nota com a lista de produtos.
 // Retorna a imagem em base64 (data URL), ou null se a pessoa cancelou.
@@ -17,7 +16,14 @@ export async function fotografarListaDeProdutos() {
 // Roda o reconhecimento de texto local (Tesseract.js, com os arquivos de
 // idioma e o motor WASM empacotados dentro do próprio app — funciona
 // offline, sem mandar a foto pra nenhum servidor).
+//
+// O import do Tesseract.js é feito aqui dentro, na hora de usar — não lá
+// em cima do arquivo — de propósito: essa biblioteca é pesada e tem peças
+// pensadas pra Node, então se algo nela falhar ao carregar, isso NÃO deve
+// derrubar o app inteiro na abertura (só a função de fotografar deixa de
+// funcionar, o resto do app continua normal).
 export async function reconhecerTexto(imagemDataUrl) {
+  const { createWorker } = await import("tesseract.js");
   const worker = await createWorker("por", 1, {
     langPath: "/ocr/tessdata",
     corePath: "/ocr",

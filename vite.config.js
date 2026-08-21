@@ -13,4 +13,13 @@ export default defineConfig({
   build: {
     outDir: "dist",
   },
+  // O Tesseract.js (usado no OCR) carrega dependências pensadas
+  // originalmente pra rodar no Node, que esperam encontrar uma variável
+  // global chamada "global" — isso não existe dentro do navegador/WebView
+  // do Android por padrão, e sem isso o app inteiro travava com tela
+  // branca assim que abria. Isso resolve, apontando "global" pra
+  // "globalThis" (o equivalente que existe em qualquer navegador).
+  define: {
+    global: "globalThis",
+  },
 });
