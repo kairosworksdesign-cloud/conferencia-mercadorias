@@ -12,6 +12,12 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    // Desligado temporariamente pra diagnóstico: se der erro de novo, a
+    // mensagem mostra o nome real da vari´avel em vez de um nome
+    // encurtado tipo "Ke" — ajuda a achar a causa exata sem precisar de
+    // computador conectado no celular. Pode reativar (minify: true)
+    // depois que o app estiver estável.
+    minify: false,
   },
   // O Tesseract.js (usado no OCR) carrega dependências pensadas
   // originalmente pra rodar no Node, que esperam encontrar uma variável

@@ -1477,6 +1477,10 @@ export default function App() {
 
   const [tela, setTela] = useState("home"); // home | biparNota | confirmarFornecedor | cadastrarItens | conferirItens | relatorio
   const [rascunho, setRascunho] = useState(null); // conferência em construção
+  const [origemAba, setOrigemAba] = useState("home"); // pra onde "voltar" deve levar: home ou historico
+  const [ocrCandidatos, setOcrCandidatos] = useState([]); // itens sugeridos pela foto, aguardando revisão
+  const [notifStatus, setNotifStatus] = useState("default");
+  const [notifiedKeys, setNotifiedKeys] = useState(new Set());
 
   useEffect(() => {
     (async () => {
@@ -1692,11 +1696,6 @@ export default function App() {
       return next;
     });
   }
-
-  const [origemAba, setOrigemAba] = useState("home"); // pra onde "voltar" deve levar: home ou historico
-  const [ocrCandidatos, setOcrCandidatos] = useState([]); // itens sugeridos pela foto, aguardando revisão
-  const [notifStatus, setNotifStatus] = useState("default");
-  const [notifiedKeys, setNotifiedKeys] = useState(new Set());
 
   function abrirConferenciaExistente(id, aba) {
     const c = conferencias.find((x) => x.id === id);
