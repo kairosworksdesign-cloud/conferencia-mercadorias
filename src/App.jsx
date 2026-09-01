@@ -270,8 +270,8 @@ function ScanButton({ label, onResult }) {
 
 // ---------- Login ----------
 function LoginScreen({ onLogin }) {
-  const [cnpj, setCnpj] = useState("");
-  const [senha, setSenha] = useState("");
+  const [cnpj, setCnpj] = useState(formatCNPJInput("31512020000175"));
+  const [senha, setSenha] = useState("123456");
   const [erro, setErro] = useState("");
 
   useEffect(() => {

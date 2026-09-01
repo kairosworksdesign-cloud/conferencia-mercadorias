@@ -28,7 +28,12 @@ export async function reconhecerTexto(imagemDataUrl) {
     langPath: "/ocr/tessdata",
     corePath: "/ocr",
     workerPath: "/ocr/worker.min.js",
-    gzip: true,
+    // O arquivo do idioma está sem compactação (.traineddata, não .gz) —
+    // arquivos .gz dentro do próprio app deram erro 404 no Android (é um
+    // problema conhecido de como o Android empacota certos tipos de
+    // arquivo). Sem compactação funciona sem esse problema, só fica um
+    // pouco maior.
+    gzip: false,
   });
   try {
     const { data } = await worker.recognize(imagemDataUrl);
